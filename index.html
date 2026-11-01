@@ -823,7 +823,14 @@ if (!ui.visto) marcarVisto();   // primera visita: no se muestran cambios antigu
 window.addEventListener("beforeprint", function(){ ui.imprimiendo=true; document.documentElement.removeAttribute("data-theme"); if (ui.tab!=="cal"){ ui.tabPrevia=ui.tab; ui.tab="cal"; } render(); });
 window.addEventListener("afterprint", function(){ ui.imprimiendo=false; aplicarTema(); if (ui.tabPrevia){ ui.tab=ui.tabPrevia; ui.tabPrevia=null; } render(); });
 // Actualiza el aviso de "hoy" al cambiar de día sin recargar
-setInterval(function(){ var k=iso(new Date()); if (k!==ui.hoyKey){ ui.hoyKey=k; render(); } }, 60000);
+setInterval(function(){
+  var k=iso(new Date());
+  if (k!==ui.hoyKey){
+    // Si la página quedó abierta y cambió el mes, pasa al mes actual (solo si se estaba viendo el mes anterior en curso)
+    if (ui.mes===ui.hoyKey.slice(0,7)) ui.mes=k.slice(0,7);
+    ui.hoyKey=k; render();
+  }
+}, 60000);
 ui.hoyKey = iso(new Date());
 render();
 })();
